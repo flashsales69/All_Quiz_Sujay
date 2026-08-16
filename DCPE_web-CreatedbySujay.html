@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Study Quiz Hub</title>
+<style>
+:root{
+ --bg:#050914;--surface:#0b1220;--surface2:#101a2c;--line:#23324c;
+ --text:#f4f7fb;--muted:#9baac0;--blue:#4da3ff;--cyan:#43e6ff;
+ --green:#46d993;--red:#ff6077;--amber:#ffc857;--violet:#a98cff;
+ --shadow:0 24px 80px rgba(0,0,0,.42);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:#050914;color:var(--text)}
+body{
+ background:
+ radial-gradient(circle at 10% 0%,rgba(77,163,255,.13),transparent 32%),
+ radial-gradient(circle at 88% 8%,rgba(169,140,255,.09),transparent 26%),
+ linear-gradient(180deg,#050914,#070d18 48%,#050914);
+}
+button,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.app{min-height:100vh;display:grid;grid-template-columns:260px 1fr}
+.sidebar{
+ position:sticky;top:0;height:100vh;padding:22px 16px;border-right:1px solid rgba(255,255,255,.07);
+ background:rgba(5,9,20,.88);backdrop-filter:blur(14px)
+}
+.logo{display:flex;align-items:center;gap:11px;padding:8px 9px 20px}
+.logoIcon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#2563eb,#22d3ee);box-shadow:0 0 30px rgba(34,211,238,.2);font-weight:900}
+.logo strong{display:block;font-size:15px}.logo span{font-size:11px;color:var(--muted)}
+.navLabel{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#718099;margin:12px 10px 8px}
+.navBtn{
+ width:100%;display:flex;align-items:center;gap:11px;border:1px solid transparent;background:transparent;color:#aebbd0;
+ padding:12px;border-radius:12px;text-align:left;margin:3px 0;font-weight:700
+}
+.navBtn:hover{background:#0d1727;color:white}
+.navBtn.active{background:linear-gradient(180deg,#10213a,#0d1b30);border-color:#234c75;color:white}
+.dot{width:9px;height:9px;border-radius:50%}
+.dot.net{background:#44dfff}.dot.py{background:#ffd45a}.dot.sae{background:#a58cff}
+.sidebarBottom{position:absolute;bottom:18px;left:16px;right:16px}
+.mini{font-size:11px;line-height:1.5;color:#718099;padding:10px}
+.main{min-width:0;padding:28px clamp(18px,4vw,52px) 50px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}
+.eyebrow{font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:5px 0 5px;font-size:clamp(27px,4vw,44px);line-height:1.06;letter-spacing:-.035em}
+.lead{color:var(--muted);margin:0;max-width:720px;line-height:1.55}
+.statusPill{border:1px solid #29405f;background:#0b1423;padding:9px 13px;border-radius:999px;color:#bfd0e7;font-size:12px;white-space:nowrap}
+.homeGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.subjectCard{
+ position:relative;overflow:hidden;border:1px solid #26334a;background:linear-gradient(180deg,#0d1626,#09111e);
+ border-radius:20px;padding:22px;min-height:260px;box-shadow:0 12px 35px rgba(0,0,0,.2);transition:.2s
+}
+.subjectCard:hover{transform:translateY(-3px);border-color:#3e567a}
+.subjectCard:before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-80px;top:-80px;filter:blur(8px);opacity:.16}
+.subjectCard.net:before{background:#21d4fd}.subjectCard.py:before{background:#ffd55a}.subjectCard.sae:before{background:#9f7aea}
+.cardIcon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:950;font-size:19px;margin-bottom:20px}
+.net .cardIcon{background:#082d43;color:#6eeaff}.py .cardIcon{background:#3d3211;color:#ffe27a}.sae .cardIcon{background:#2c2043;color:#c9b8ff}
+.subjectCard h3{font-size:21px;margin:0 0 8px}.subjectCard p{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:22px}.chip{font-size:10px;color:#aebed3;border:1px solid #293b57;border-radius:999px;padding:5px 8px;background:#0b1422}
+.launch{position:absolute;left:22px;bottom:20px;border:0;background:transparent;color:white;font-weight:800;padding:0}
+.launch span{color:var(--cyan)}
+.quizPage{display:none}.quizPage.show{display:block}.homePage.hide{display:none}
+.quizHeader{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start}
+.backBtn{border:0;background:transparent;color:#9db0c8;padding:0 0 9px;font-weight:700}
+.backBtn:hover{color:white}
+.controlsCard{
+ margin:22px 0 16px;border:1px solid #26354e;background:#0b1422;border-radius:16px;padding:13px;
+ display:flex;flex-wrap:wrap;gap:10px;align-items:center
+}
+select{border:1px solid #2b405e;background:#08111f;color:#e7eef8;border-radius:10px;padding:10px 12px;min-height:42px}
+.btn{border:1px solid #2e496c;background:#0d1a2c;color:white;border-radius:11px;padding:10px 14px;font-weight:800}
+.btn:hover{border-color:#4a79ae}.btn.primary{border-color:#276aa8;background:linear-gradient(180deg,#1477bd,#0c5d96)}
+.btn.soft{background:#0a1422;color:#c7d4e5}.btn:disabled{opacity:.42;cursor:not-allowed}
+.statsRow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{border:1px solid #26344a;background:#0a1321;border-radius:14px;padding:12px 14px}
+.stat b{font-size:19px;display:block}.stat span{font-size:10px;color:#8191a7;text-transform:uppercase;letter-spacing:.1em}
+.progress{height:6px;border-radius:999px;overflow:hidden;background:#101b2b;margin:4px 0 18px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#3189ff,#44e9ff);transition:.25s}
+.questionCard{border:1px solid #2a3952;background:linear-gradient(180deg,#0d1727,#09111e);border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:var(--shadow)}
+.qMeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tag{font-size:10px;font-weight:850;letter-spacing:.05em;border:1px solid #2a405f;background:#0a1526;color:#b9c7db;border-radius:999px;padding:6px 9px}
+.tag.hard{border-color:#6d5620;color:#ffd86d;background:#231c09}.tag.easy{border-color:#236441;color:#6ce7a3;background:#092018}
+.qText{font-size:clamp(19px,2.5vw,27px);font-weight:800;line-height:1.38;letter-spacing:-.015em;margin-bottom:20px}
+.code{
+ white-space:pre-wrap;font-family:"SFMono-Regular",Consolas,monospace;font-size:13px;line-height:1.55;
+ border:1px solid #243b58;background:#030a12;border-radius:13px;padding:14px;color:#d9eeff;margin:0 0 18px;overflow:auto
+}
+.visual{border:1px solid #25415e;background:#06111d;border-radius:14px;padding:12px;margin:0 0 18px;overflow:auto}
+.visual svg{display:block;max-width:100%;height:auto;margin:auto}
+.options{display:grid;gap:10px}
+.option{
+ width:100%;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;text-align:left;border:1px solid #263852;background:#0b1626;color:#eef4fb;
+ border-radius:13px;padding:12px 14px;transition:.14s
+}
+.option:hover:not(:disabled){border-color:#3d6b9e;background:#0d1b30}.option.selected{border-color:#4ccdf4;background:#0d2238}
+.option.correct{border-color:#3cb979;background:rgba(38,154,99,.13)}.option.wrong{border-color:#db5369;background:rgba(207,57,82,.12)}
+.letter{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#14243a;color:#8fe7ff;font-weight:900}
+.qActions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.feedback{display:none;margin-top:18px;border-radius:14px;border:1px solid #2a405d;background:#08131f;padding:16px;line-height:1.6;color:#dce8f6}
+.feedback.show{display:block}.feedback.good{border-color:#286c4a}.feedback.bad{border-color:#7b3543}
+.feedbackTitle{font-weight:900;font-size:16px;margin-bottom:5px}.good .feedbackTitle{color:#62e6a0}.bad .feedbackTitle{color:#ff8293}
+.endView{display:none;text-align:center;padding:36px 12px}.endView.show{display:block}
+.bigScore{font-size:58px;font-weight:950;letter-spacing:-.06em;color:#67e6ff}.endView h2{margin:7px 0}.endView p{color:var(--muted)}
+.subjectAccent.netText{color:#56e8ff}.subjectAccent.pyText{color:#ffda64}.subjectAccent.saeText{color:#b99cff}
+@media(max-width:980px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto;display:flex;align-items:center;gap:6px;padding:10px 14px;overflow:auto;border-right:0;border-bottom:1px solid #1b2638}.logo{padding:0 12px 0 0;min-width:max-content}.logo span,.navLabel,.sidebarBottom{display:none}.navBtn{width:auto;min-width:max-content}.main{padding-top:22px}.homeGrid{grid-template-columns:1fr}.subjectCard{min-height:235px}}
+@media(max-width:650px){.top,.quizHeader{grid-template-columns:1fr;display:grid}.statusPill{width:max-content}.statsRow{grid-template-columns:repeat(2,1fr)}.controlsCard{align-items:stretch}.controlsCard select,.controlsCard button{flex:1 1 150px}.questionCard{border-radius:16px}.main{padding-left:14px;padding-right:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><div class="logoIcon">Q</div><div><strong>Study Quiz Hub</strong><span>Exam practice engine</span></div></div>
+    <div class="navLabel">Subjects</div>
+    <button class="navBtn active" data-nav="home">⌂ <span>Dashboard</span></button>
+    <button class="navBtn" data-subject="network"><span class="dot net"></span><span>Computer Networking</span></button>
+    <button class="navBtn" data-subject="python"><span class="dot py"></span><span>Python / ML & AI</span></button>
+    <button class="navBtn" data-subject="sae"><span class="dot sae"></span><span>SAE</span></button>
+    <div class="sidebarBottom"><div class="mini">50 questions per set<br>Instant marking + explanations<br>Voice readout + visuals</div></div>
+  </aside>
+
+  <main class="main">
+    <section class="homePage" id="homePage">
+      <div class="top">
+        <div><div class="eyebrow">Study dashboard</div><h1>Pick a subject. Start drilling.</h1><p class="lead">One cleaner quiz hub for your modules. Each subject has its own topics, difficulty levels, image/output questions, instant explanations and endless 50-question sets.</p></div>
+        <div class="statusPill">● Quiz engine ready</div>
+      </div>
+      <div class="homeGrid">
+        <article class="subjectCard net">
+          <div class="cardIcon">NET</div><h3>Computer Networking</h3>
+          <p>ET0010-style routing, subnetting, RIP, OSPF, HSRP, IPv6 and Cisco IOS questions.</p>
+          <div class="chips"><span class="chip">Subnetting</span><span class="chip">OSPF</span><span class="chip">RIP</span><span class="chip">IPv6</span></div>
+          <button class="launch" data-launch="network">Start networking quiz <span>→</span></button>
+        </article>
+        <article class="subjectCard py">
+          <div class="cardIcon">PY</div><h3>Python / ML & AI</h3>
+          <p>Python basics, NumPy, Pandas, preprocessing, ML algorithms, evaluation, optimization and pipelines.</p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">Pandas</span><span class="chip">ML</span><span class="chip">Metrics</span></div>
+          <button class="launch" data-launch="python">Start Python quiz <span>→</span></button>
+        </article>
+        <article class="subjectCard sae">
+          <div class="cardIcon">SAE</div><h3>Statistics & Analytics</h3>
+          <p>SAE statistics plus EST topics: data mining, K-means, decision trees, model metrics and regression.</p>
+          <div class="chips"><span class="chip">Clustering</span><span class="chip">Classification</span><span class="chip">Regression</span><span class="chip">KNIME</span></div>
+          <button class="launch" data-launch="sae">Start SAE quiz <span>→</span></button>
+        </article>
+      </div>
+    </section>
+
+    <section class="quizPage" id="quizPage">
+      <div class="quizHeader">
+        <div><button class="backBtn" id="backBtn">← Back to subjects</button><div class="eyebrow" id="quizEyebrow">Subject quiz</div><h1 id="quizTitle">Quiz</h1><p class="lead" id="quizLead"></p></div>
+        <div class="statusPill" id="subjectPill">50-question set</div>
+      </div>
+
+      <div class="controlsCard">
+        <select id="topicSelect"></select>
+        <select id="difficultySelect">
+          <option value="mixed">Difficulty: Mixed</option>
+          <option value="easy">Difficulty: Easy</option>
+          <option value="medium">Difficulty: Medium</option>
+          <option value="hard">Difficulty: Hard</option>
+        </select>
+        <button class="btn soft" id="newSet">Regenerate 50</button>
+        <button class="btn soft" id="restartSet">Restart set</button>
+      </div>
+
+      <div class="statsRow">
+        <div class="stat"><b id="statQ">1 / 50</b><span>Question</span></div>
+        <div class="stat"><b id="statScore">0</b><span>Score</span></div>
+        <div class="stat"><b id="statStreak">0</b><span>Streak</span></div>
+        <div class="stat"><b id="statAcc">—</b><span>Accuracy</span></div>
+      </div>
+      <div class="progress"><div id="progressBar"></div></div>
+
+      <div class="questionCard">
+        <div id="questionView">
+          <div class="qMeta"><span class="tag" id="qNumber">Q1</span><span class="tag" id="qTopic">Topic</span><span class="tag" id="qDifficulty">Medium</span></div>
+          <div id="visual"></div>
+          <div class="qText" id="qText"></div>
+          <div id="codeWrap"></div>
+          <div class="options" id="options"></div>
+          <div class="qActions">
+            <button class="btn soft" id="readQ">🔊 Read question</button>
+            <button class="btn soft" id="readAll">🔊 Read + options</button>
+            <button class="btn primary" id="submit" disabled>Submit answer</button>
+            <button class="btn primary" id="next" style="display:none">Next →</button>
+          </div>
+          <div class="feedback" id="feedback"></div>
+        </div>
+        <div class="endView" id="endView">
+          <div class="bigScore" id="finalScore">0/50</div>
+          <h2 id="finalTitle">Set complete</h2>
+          <p id="finalText"></p>
+          <button class="btn primary" id="regenEnd">Generate another 50</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const N=50, ABC=["A","B","C","D"];
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function q(topic,diff,text,correct,wrong,why,extra={}){
+ let opts=shuffle([correct,...wrong.filter(x=>x!==correct)].slice(0,4));
+ return {topic,diff,text,opts,ans:opts.indexOf(correct),correct,why,...extra};
+}
+function calcPrefix(hosts){let h=2;while(2**h-2<hosts)h++;return 32-h}
+function mask(p){let bits="1".repeat(p)+"0".repeat(32-p),o=[];for(let i=0;i<4;i++)o.push(parseInt(bits.slice(i*8,i*8+8),2));return o.join(".")}
+function wildcard(p){return mask(p).split(".").map(x=>255-+x).join(".")}
+function code(s){return {code:s}}
+function svgBar(vals,labels){
+ let max=Math.max(...vals),w=520,h=210,bw=65,gap=35;
+ let bars=vals.map((v,i)=>{let bh=120*v/max,x=70+i*(bw+gap),y=160-bh;return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="5" fill="#58dfff"/><text x="${x+bw/2}" y="183" fill="#b9cbe0" font-size="12" text-anchor="middle">${labels[i]}</text><text x="${x+bw/2}" y="${y-7}" fill="#f6fbff" font-size="12" text-anchor="middle">${v}</text>`}).join("");
+ return `<div class="visual"><svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg"><rect width="${w}" height="${h}" rx="12" fill="#06111d"/><line x1="50" y1="160" x2="485" y2="160" stroke="#43536a"/>${bars}</svg></div>`;
+}
+function svgNetwork(){
+ return `<div class="visual"><svg viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg">
+ <rect width="720" height="270" rx="14" fill="#06111d"/><rect x="42" y="78" width="185" height="115" rx="18" fill="#0b223a" stroke="#45dfff"/><text x="134" y="105" fill="#72e8ff" text-anchor="middle" font-size="18">AREA 1</text>
+ <rect x="248" y="78" width="205" height="115" rx="18" fill="#0b2831" stroke="#43e6ff"/><text x="350" y="105" fill="#72e8ff" text-anchor="middle" font-size="18">AREA 0</text>
+ <rect x="474" y="78" width="205" height="115" rx="18" fill="#251c38" stroke="#a98cff"/><text x="576" y="105" fill="#c4b5ff" text-anchor="middle" font-size="18">External</text>
+ <circle cx="216" cy="142" r="31" fill="#143b5d" stroke="#64e9ff" stroke-width="2"/><text x="216" y="147" fill="#fff" text-anchor="middle">R2</text><text x="216" y="218" fill="#a9dceb" text-anchor="middle">ABR</text>
+ <circle cx="455" cy="142" r="31" fill="#143b5d" stroke="#64e9ff" stroke-width="2"/><text x="455" y="147" fill="#fff" text-anchor="middle">R3</text><text x="455" y="218" fill="#a9dceb" text-anchor="middle">ASBR</text>
+ <line x1="247" y1="142" x2="424" y2="142" stroke="#4bdfff" stroke-width="4"/><line x1="486" y1="142" x2="560" y2="142" stroke="#a98cff" stroke-width="4"/>
+ <rect x="560" y="122" width="88" height="40" rx="10" fill="#35244a" stroke="#b69cff"/><text x="604" y="147" fill="#fff" text-anchor="middle" font-size="13">Internet</text>
+ </svg></div>`;
+}
+function svgConfusion(tp,fn,fp,tn){
+ return `<div class="visual"><svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg"><rect width="560" height="300" rx="12" fill="#06111d"/>
+ <text x="335" y="35" fill="#90a8c4" font-size="14">ACTUAL</text><text x="30" y="155" fill="#90a8c4" font-size="14" transform="rotate(-90 30 155)">PREDICTED</text>
+ <text x="260" y="70" fill="#d8e8f7">Positive</text><text x="410" y="70" fill="#d8e8f7">Negative</text>
+ <text x="92" y="132" fill="#d8e8f7">Positive</text><text x="92" y="225" fill="#d8e8f7">Negative</text>
+ <rect x="210" y="90" width="120" height="80" rx="8" fill="#0b3b2b" stroke="#47da91"/><text x="270" y="125" fill="#fff" text-anchor="middle" font-size="18">TP ${tp}</text>
+ <rect x="360" y="90" width="120" height="80" rx="8" fill="#40202b" stroke="#ff6a82"/><text x="420" y="125" fill="#fff" text-anchor="middle" font-size="18">FN ${fn}</text>
+ <rect x="210" y="190" width="120" height="80" rx="8" fill="#40202b" stroke="#ff6a82"/><text x="270" y="225" fill="#fff" text-anchor="middle" font-size="18">FP ${fp}</text>
+ <rect x="360" y="190" width="120" height="80" rx="8" fill="#0b3b2b" stroke="#47da91"/><text x="420" y="225" fill="#fff" text-anchor="middle" font-size="18">TN ${tn}</text>
+ </svg></div>`;
+}
+
+const subjects={
+ network:{name:"Computer Networking",accent:"netText",lead:"ET0010 practice: addressing, routing, RIP, OSPF, HSRP, IPv6 and Cisco IOS.",topics:["All Topics","Subnetting","Routing","Static Routing","RIP","OSPF","Multi-area OSPF","HSRP","IPv6","Cisco IOS"],gens:[]},
+ python:{name:"Python / ML & AI",accent:"pyText",lead:"ET0737-style Python, libraries, data preparation, machine learning and model evaluation.",topics:["All Topics","Python Basics","Functions & OOP","NumPy / Pandas","Data Preparation","ML Fundamentals","Supervised Learning","Unsupervised Learning","Model Evaluation","Optimization"],gens:[]},
+ sae:{name:"SAE",accent:"saeText",lead:"Statistics & Analytics for Engineers: statistics foundations plus Chapters 4–7 EST topics.",topics:["All Topics","Statistics Basics","Descriptive Statistics","Data Mining","Clustering","Classification","Linear Regression","KNIME"],gens:[]}
+};
+function add(s,topic,diff,fn){subjects[s].gens.push({topic,diff,fn})}
+
+/* ---------------- NETWORKING ---------------- */
+add("network","Subnetting","easy",()=>{let p=pick([24,25,26,27,28,29,30]);return q("Subnetting","easy",`What subnet mask matches /${p}?`,mask(p),shuffle([24,25,26,27,28,29,30].filter(x=>x!==p)).slice(0,3).map(mask),`/${p} has ${p} network bits, giving ${mask(p)}.`)});
+add("network","Subnetting","medium",()=>{let p=pick([25,26,27,28,29,30]),n=2**(32-p)-2;return q("Subnetting","medium",`How many usable hosts are available in a /${p} IPv4 subnet?`,String(n),[String(n+2),String(2**(32-p)),String(Math.max(1,n-2))],`Usable hosts = 2^(32-${p}) - 2 = ${n}.`)});
+add("network","Subnetting","hard",()=>{let hosts=pick([120,300,500,900,1200,1800]);let p=calcPrefix(hosts),usable=2**(32-p)-2;return q("Subnetting","hard",`A LAN needs ${hosts} usable IPv4 addresses. What is the smallest suitable prefix?`,`/${p}`,[`/${p+1}`,`/${p-1}`,`/${Math.min(30,p+2)}`],`Find the smallest number of host bits where 2^h - 2 ≥ ${hosts}. /${p} provides ${usable} usable hosts.`)});
+add("network","Subnetting","medium",()=>{let p=pick([26,27,28,29,30]);return q("Subnetting","medium",`What wildcard mask corresponds to /${p}?`,wildcard(p),[mask(p),wildcard(Math.max(1,p-1)),wildcard(Math.min(30,p+1))],`Wildcard mask is the inverse of the subnet mask. /${p} → ${wildcard(p)}.`)});
+add("network","Routing","easy",()=>q("Routing","easy","Which route-selection rule is checked before administrative distance?","Longest prefix match",["Lowest metric","Highest AD","Oldest route"],"The most specific route—the longest matching prefix—is preferred first."));
+add("network","Routing","medium",()=>q("Routing","medium","In the route entry O 10.1.0.0/16 [110/20], what does 110 mean?","Administrative distance",["OSPF cost","Hop count","Prefix length"],"The bracket format is [administrative distance / metric]."));
+add("network","Routing","hard",()=>q("Routing","hard","A router learns the same /24 through OSPF with metric 30 and RIP with metric 1. Which route is installed?","OSPF",["RIP because 1 < 30","Both automatically","Neither"],"Metrics from different protocols are not compared directly. OSPF AD 110 is lower than RIP AD 120."));
+add("network","Static Routing","medium",()=>q("Static Routing","medium","Which command creates a default IPv4 route via 10.0.0.2?","ip route 0.0.0.0 0.0.0.0 10.0.0.2",["default-information originate","network 0.0.0.0","ip default-route 10.0.0.2"],"The default static route uses 0.0.0.0 with mask 0.0.0.0."));
+add("network","Static Routing","hard",()=>q("Static Routing","hard","OSPF provides a route with AD 110. Which static route AD would make a true floating backup?", "130",["1","90","100"],"A floating static route must have a higher AD than the primary route, so 130 remains inactive until OSPF disappears."));
+add("network","RIP","easy",()=>q("RIP","easy","What metric does RIPv2 use?","Hop count",["Cost","Bandwidth + delay","Reliability"],"RIP is distance-vector and uses hop count."));
+add("network","RIP","medium",()=>q("RIP","medium","What is the maximum usable RIP hop count?","15",["16","110","120"],"16 means unreachable; 15 is the largest usable metric."));
+add("network","RIP","medium",()=>q("RIP","medium","What does passive-interface G0/0 do under RIP?","Stops RIP updates out G0/0 while the network can still be advertised",["Shuts the interface","Removes its IP address","Deletes all RIP routes"],"Passive-interface suppresses routing messages, not the connected network advertisement."));
+add("network","OSPF","easy",()=>q("OSPF","easy","What metric does OSPF use?","Cost",["Hop count","Delay only","Reliability"],"OSPF chooses the lowest cumulative cost."));
+add("network","OSPF","medium",()=>q("OSPF","medium","Which command verifies OSPF neighbor adjacencies?","show ip ospf neighbor",["show ip route static","show cdp ospf","show ospf adjacency"],"show ip ospf neighbor displays neighbor IDs and adjacency states."));
+add("network","OSPF","hard",()=>q("OSPF","hard","R1 uses Hello/Dead 10/40 seconds, but R2 uses 5/20 on the same link. What happens?","They do not form an OSPF adjacency",["They form FULL","Only DR election fails","OSPF cost doubles"],"Key OSPF Hello parameters, including Hello and Dead timers, must match."));
+add("network","OSPF","hard",()=>q("OSPF","hard","On a fresh Ethernet DR election: R1 priority 1 RID 1.1.1.1; R2 priority 100 RID 2.2.2.2; R3 priority 100 RID 3.3.3.3; R4 priority 0 RID 9.9.9.9. Who becomes DR?","R3",["R4","R2","R1"],"Priority wins first. R2 and R3 tie at 100, so higher router ID wins: R3. Priority 0 makes R4 ineligible."));
+add("network","OSPF","medium",()=>q("OSPF","medium","Which OSPF packet requests specific missing link-state records?","LSR",["Hello","DBD","LSAck"],"After comparing database summaries, a router uses a Link-State Request for specific missing records."));
+add("network","Multi-area OSPF","medium",()=>q("Multi-area OSPF","medium","Which router type connects multiple OSPF areas?","ABR",["ASBR","DR","Internal router only"],"An Area Border Router connects areas, typically including Area 0."));
+add("network","Multi-area OSPF","hard",()=>q("Multi-area OSPF","hard","Which LSA pairing is correct?","Type 4 = route to ASBR; Type 5 = external route",["Type 3 = route to ASBR; Type 4 = external route","Type 1 = external; Type 2 = route to ASBR","Type 5 = ABR summary; Type 2 = external"],"Type 4 tells routers how to reach an ASBR. Type 5 carries external destinations.",{visual:svgNetwork(),visualAlt:"An ABR connects Area 1 to Area 0, and an ASBR connects Area 0 to an external network."}));
+add("network","Multi-area OSPF","medium",()=>q("Multi-area OSPF","medium","Which LSA type does an ABR use to advertise networks between areas?","Type 3",["Type 1","Type 2","Type 5"],"Type 3 summary LSAs carry interarea network information."));
+add("network","HSRP","easy",()=>q("HSRP","easy","What does HSRP provide?","Redundant default gateway",["DNS redundancy","OSPF authentication","NAT overload"],"HSRP gives hosts a virtual default gateway."));
+add("network","HSRP","medium",()=>q("HSRP","medium","What does standby preempt allow?","A higher-priority router can retake the Active role when it returns",["The standby ignores Hellos","Priority becomes zero","The virtual IP is removed"],"Preemption lets a returning higher-priority router become Active."));
+add("network","IPv6","easy",()=>q("IPv6","easy","How long is an IPv6 address?","128 bits",["32 bits","64 bits","256 bits"],"IPv6 addresses are 128 bits."));
+add("network","IPv6","medium",()=>q("IPv6","medium","Which prefix identifies link-local IPv6 addresses?","FE80::/10",["FF00::/8","2000::/3","::1/128"],"IPv6 link-local addresses are in FE80::/10."));
+add("network","IPv6","hard",()=>q("IPv6","hard","Why must a static route using next-hop FE80::2 also specify the exit interface?","Link-local addresses are only unique on a local link",["FE80::2 is multicast","All IPv6 static routes always require an interface","IPv6 has no routing table"],"The same link-local address can exist on multiple links, so the exit interface identifies the correct link."));
+add("network","Cisco IOS","easy",()=>q("Cisco IOS","easy","Which command administratively enables an interface?","no shutdown",["enable interface","line protocol up","interface on"],"no shutdown removes the administratively down state."));
+add("network","Cisco IOS","medium",()=>q("Cisco IOS","medium","Which command quickly shows IPv4 interface addresses and up/down status?","show ip interface brief",["show ip route","show running-config","show protocols brief"],"show ip interface brief is the quick interface-status command."));
+
+/* ---------------- PYTHON / ML & AI ---------------- */
+add("python","Python Basics","easy",()=>q("Python Basics","easy","Which keyword defines a function in Python?","def",["func","function","define"],"Python functions are defined using def."));
+add("python","Python Basics","medium",()=>{let a=rand(2,8),b=rand(2,5);return q("Python Basics","medium","What is printed by this code?",String(a**b),[String(a*b),String(a+b),String(b**a)],`** is exponentiation, so ${a} ** ${b} = ${a**b}.`,code(`x = ${a}\ny = ${b}\nprint(x ** y)`))});
+add("python","Python Basics","medium",()=>q("Python Basics","medium","Which collection is unordered and stores unique values?","set",["list","tuple","string"],"A set stores unique elements and does not preserve list-style positional indexing."));
+add("python","Python Basics","hard",()=>q("Python Basics","hard","What is printed?", "[2, 4, 6]",["[1, 2, 3]","[2, 3, 4]","[1, 4, 9]"],"The list comprehension keeps even values from 1–6.",code(`nums = [1,2,3,4,5,6]\nprint([x for x in nums if x % 2 == 0])`)));
+add("python","Functions & OOP","easy",()=>q("Functions & OOP","easy","What does return do inside a function?","Ends the function and sends a value back to the caller",["Prints automatically","Imports a module","Creates a class"],"return immediately ends function execution and provides the result."));
+add("python","Functions & OOP","medium",()=>q("Functions & OOP","medium","What is the output?", "25",["10","Error","None"],"The default exp=2 is used, so 5² = 25.",code(`def power(base, exp=2):\n    return base ** exp\nprint(power(5))`)));
+add("python","Functions & OOP","medium",()=>q("Functions & OOP","medium","A Python module is best described as:","A .py file containing reusable Python code",["A loop","A DataFrame row","A compiled executable only"],"Modules can contain functions, variables and classes and can be imported."));
+add("python","NumPy / Pandas","easy",()=>q("NumPy / Pandas","easy","Which library is mainly used for labelled tabular data with DataFrames?","Pandas",["NumPy","Matplotlib","random"],"Pandas provides Series and DataFrame structures."));
+add("python","NumPy / Pandas","medium",()=>q("NumPy / Pandas","medium","What is arr.shape after this code?","(2, 3)",["(6,)","(3, 2)","6"],"reshape(2,3) creates 2 rows and 3 columns.",code(`import numpy as np\narr = np.array([1,2,3,4,5,6]).reshape(2,3)\nprint(arr.shape)`)));
+add("python","NumPy / Pandas","hard",()=>q("NumPy / Pandas","hard","What does matrix[0:2, 1:3] select?","Rows 0–1 and columns 1–2",["Rows 0–2 and columns 1–3","Only row 2","All rows and first column"],"Python slicing stops before the end index, so 0:2 gives rows 0 and 1; 1:3 gives columns 1 and 2.",code(`matrix = np.array([[10,20,30,40],\n                   [50,60,70,80],\n                   [90,95,98,99]])`)));
+add("python","NumPy / Pandas","medium",()=>q("NumPy / Pandas","medium","Which function is commonly used to load a CSV into a Pandas DataFrame?","pd.read_csv()",["pd.open_csv()","np.read_table_csv()","plt.load_csv()"],"Pandas uses pd.read_csv()."));
+add("python","Data Preparation","medium",()=>q("Data Preparation","medium","What does pd.to_numeric(..., errors='coerce') do to invalid numeric strings?","Converts them to NaN",["Deletes the row automatically","Raises an error always","Converts them to zero"],"errors='coerce' turns invalid values into NaN."));
+add("python","Data Preparation","hard",()=>q("Data Preparation","hard","Why must a scaler be fit only on the training data before transforming validation/test data?","To prevent data leakage",["To increase the number of test rows","To convert labels to strings","To make random forest require scaling"],"Using validation/test statistics during preprocessing leaks information from unseen data into training."));
+add("python","Data Preparation","medium",()=>q("Data Preparation","medium","What is feature engineering?","Creating or transforming variables to provide more useful model inputs",["Removing the target column after prediction","Only plotting charts","Replacing training data with test data"],"Feature engineering creates meaningful model features from raw variables."));
+add("python","ML Fundamentals","easy",()=>q("ML Fundamentals","easy","If the dataset has labels and the goal is to predict an outcome, what learning type is used?","Supervised learning",["Unsupervised learning","Reinforcement only","Clustering only"],"Supervised learning learns from examples with known targets."));
+add("python","ML Fundamentals","medium",()=>q("ML Fundamentals","medium","Predicting a house price is what type of supervised task?","Regression",["Classification","Clustering","Association"],"Regression predicts continuous numerical targets."));
+add("python","ML Fundamentals","medium",()=>q("ML Fundamentals","medium","Customer segmentation with no target labels is typically:","Unsupervised clustering",["Binary classification","Linear regression","Reinforcement learning"],"Clustering discovers groups in unlabeled data."));
+add("python","Supervised Learning","easy",()=>q("Supervised Learning","easy","What range does the logistic sigmoid map values into?","0 to 1",["-1 to 1","0 to infinity","All real numbers"],"The sigmoid converts a linear score into a probability-like output between 0 and 1."));
+add("python","Supervised Learning","medium",()=>q("Supervised Learning","medium","Which decision-tree measure is defined as 1 - Σ(pi²)?","Gini impurity",["MSE","Recall","R²"],"Gini impurity for classification is 1 - sum of squared class proportions."));
+add("python","Supervised Learning","hard",()=>q("Supervised Learning","hard","Why does Random Forest usually overfit less than a single deep decision tree?","It averages/votes across many randomized trees, reducing variance",["It always uses one feature","It removes all noise perfectly","It never uses bootstrap samples"],"Bagging and feature randomness decorrelate trees; aggregating them reduces variance."));
+add("python","Unsupervised Learning","medium",()=>q("Unsupervised Learning","medium","What is the correct K-means cycle?","Choose K → initialize centroids → assign points → update centroids → repeat",["Assign labels → train classifier → calculate recall","Choose K → sort labels → stop","Initialize one centroid → regress → classify"],"K-means alternates assignment to nearest centroids and centroid recomputation."));
+add("python","Unsupervised Learning","hard",()=>q("Unsupervised Learning","hard","Why is scaling especially important for K-means?","Distance-based clustering can be dominated by features with larger numeric scales",["K-means only accepts integers","Scaling creates labels","Centroids cannot be averaged otherwise"],"K-means relies on distance; large-scale features can dominate Euclidean distance."));
+add("python","Model Evaluation","medium",()=>{let tp=rand(30,80),fn=rand(5,30),fp=rand(5,30),tn=rand(60,140),r=(tp/(tp+fn)).toFixed(2);return q("Model Evaluation","medium","Using the confusion matrix, what is recall (sensitivity)?",r,[(tp/(tp+fp)).toFixed(2),((tp+tn)/(tp+tn+fp+fn)).toFixed(2),(tn/(tn+fp)).toFixed(2)],`Recall = TP/(TP+FN) = ${tp}/(${tp}+${fn}) = ${r}.`,{visual:svgConfusion(tp,fn,fp,tn),visualAlt:`TP ${tp}, FN ${fn}, FP ${fp}, TN ${tn}.`})});
+add("python","Model Evaluation","hard",()=>{let tp=rand(30,80),fn=rand(5,25),fp=rand(5,25),tn=rand(50,130),p=tp/(tp+fp),r=tp/(tp+fn),f=(2*p*r/(p+r)).toFixed(2);return q("Model Evaluation","hard","What is the F1 score for this matrix?",f,[p.toFixed(2),r.toFixed(2),((tp+tn)/(tp+tn+fp+fn)).toFixed(2)],`Precision=${p.toFixed(2)}, Recall=${r.toFixed(2)}. F1 = 2PR/(P+R) = ${f}.`,{visual:svgConfusion(tp,fn,fp,tn),visualAlt:`TP ${tp}, FN ${fn}, FP ${fp}, TN ${tn}.`})});
+add("python","Model Evaluation","medium",()=>q("Model Evaluation","medium","Which regression metric is in the same units as the target and penalizes large errors more than MAE?","RMSE",["MSE","R²","Accuracy"],"RMSE is the square root of MSE, so it returns to the target's units while retaining greater sensitivity to large errors."));
+add("python","Model Evaluation","hard",()=>q("Model Evaluation","hard","A fraud dataset is 99% legitimate. Why can 99% accuracy still be useless?","A model could predict every case as legitimate and miss all fraud",["Accuracy is never valid for classification","99% means model is definitely perfect","Class imbalance improves recall automatically"],"With severe imbalance, accuracy can hide poor minority-class detection; precision/recall/F1 and PR-style metrics are more informative."));
+add("python","Optimization","medium",()=>q("Optimization","medium","What happens if gradient descent learning rate is too large?","It may overshoot the minimum and diverge",["It always converges faster","Weights become exactly zero","It becomes K-means"],"An excessively large step size can bounce across or move away from the minimum."));
+add("python","Optimization","medium",()=>q("Optimization","medium","Which regularization can drive some coefficients exactly to zero?","L1 (Lasso)",["L2 (Ridge)","Early stopping only","Batch normalization"],"L1's absolute-value penalty promotes sparsity and can perform feature selection."));
+add("python","Optimization","hard",()=>q("Optimization","hard","Training accuracy is excellent but validation accuracy is much worse. Which diagnosis is most likely?","Overfitting (high variance)",["Underfitting (high bias)","Perfect generalization","Data normalization guarantees this"],"Overfitting learns training-specific noise, giving strong training performance but weak unseen-data performance."));
+add("python","Optimization","hard",()=>q("Optimization","hard","Which gradient-descent variant uses one training sample per update?","Stochastic gradient descent",["Batch gradient descent","Mini-batch always uses all rows","Closed-form regression"],"SGD uses one example per step; batch uses the whole dataset and mini-batch uses a subset."));
+
+/* ---------------- SAE ---------------- */
+add("sae","Statistics Basics","easy",()=>q("Statistics Basics","easy","What is a sample?","A subset of the population",["The entire population","Only qualitative variables","A census"],"A sample is part of the population used to collect data."));
+add("sae","Statistics Basics","medium",()=>q("Statistics Basics","medium","Which sampling method gives every population member an equal chance of selection?","Simple random sampling",["Systematic sampling","Cluster sampling","Convenience sampling"],"Simple random sampling gives each member an equal selection chance."));
+add("sae","Statistics Basics","medium",()=>q("Statistics Basics","medium","Selecting every kth person after a random starting point is:","Systematic sampling",["Stratified sampling","Cluster sampling","Census"],"Systematic sampling uses a random start followed by every kth member."));
+add("sae","Descriptive Statistics","easy",()=>q("Descriptive Statistics","easy","Which data type is 'blood type'?","Qualitative nominal",["Quantitative continuous","Quantitative discrete","Qualitative ordinal"],"Blood-type labels are categories without ranking."));
+add("sae","Descriptive Statistics","medium",()=>q("Descriptive Statistics","medium","For a positively skewed distribution, which relationship is typically true?","mean > median",["mean < median","mean = median always","median > maximum"],"A right tail pulls the mean upward, so mean is typically greater than median."));
+add("sae","Descriptive Statistics","medium",()=>{let q1=rand(10,30),q3=q1+rand(8,20),iqr=q3-q1,upper=q3+1.5*iqr;return q("Descriptive Statistics","medium",`If Q1=${q1} and Q3=${q3}, what is the upper outlier fence?`,String(upper),[String(q3+iqr),String(q1-1.5*iqr),String(iqr)],`IQR=${q3}-${q1}=${iqr}. Upper fence = Q3 + 1.5×IQR = ${upper}.`)});
+add("sae","Descriptive Statistics","hard",()=>q("Descriptive Statistics","hard","Which centre/spread pair is usually most appropriate for skewed quantitative data with outliers?","Median and IQR",["Mean and standard deviation","Mode and variance","Mean and range only"],"Median and IQR are resistant to extreme values and suit skewed data."));
+add("sae","Data Mining","easy",()=>q("Data Mining","easy","Predicting a categorical target from labelled examples is:","Supervised classification",["Unsupervised clustering","Descriptive query only","Linear correlation only"],"Classification is supervised because a known categorical target is used during training."));
+add("sae","Data Mining","medium",()=>q("Data Mining","medium","Predicting a continuous target such as sales or stock price is most naturally:","Regression / estimation",["Classification","Clustering","Association rules only"],"A continuous target calls for estimation/regression."));
+add("sae","Data Mining","medium",()=>q("Data Mining","medium","Grouping customers when no target variable exists is:","Unsupervised learning",["Supervised classification","Regression","Stratified sampling"],"Without a target, clustering is an unsupervised data-mining task."));
+add("sae","Clustering","easy",()=>q("Clustering","easy","K-means is which type of learning?","Unsupervised learning",["Supervised learning","Reinforcement learning","Regression only"],"K-means discovers groups without a target label."));
+add("sae","Clustering","medium",()=>q("Clustering","medium","After points are assigned to their nearest centroids in K-means, what happens next?","Each centroid is updated to the mean of points assigned to its cluster",["A decision tree is trained","The target variable is deleted","Recall is calculated"],"K-means alternates assignment and centroid-update steps."));
+add("sae","Clustering","hard",()=>q("Clustering","hard","Why should variables often be normalized before K-means clustering?","Variables with larger scales can dominate distance calculations",["Normalization creates a target variable","K-means only accepts percentages","It guarantees the correct number of clusters"],"K-means is distance-based, so scale differences can distort cluster assignment."));
+add("sae","Classification","easy",()=>q("Classification","easy","In a confusion matrix, a False Negative means:","Actual positive, predicted negative",["Actual negative, predicted positive","Actual positive, predicted positive","Actual negative, predicted negative"],"FN means a positive case was missed by the classifier."));
+add("sae","Classification","medium",()=>{let tp=rand(20,60),fn=rand(5,20),fp=rand(5,20),tn=rand(30,80),acc=((tp+tn)/(tp+tn+fp+fn)).toFixed(2);return q("Classification","medium","What is the overall accuracy?",acc,[(tp/(tp+fn)).toFixed(2),(tn/(tn+fp)).toFixed(2),(tp/(tp+fp)).toFixed(2)],`Accuracy=(TP+TN)/Total=(${tp}+${tn})/${tp+tn+fp+fn}=${acc}.`,{visual:svgConfusion(tp,fn,fp,tn),visualAlt:`TP ${tp}, FN ${fn}, FP ${fp}, TN ${tn}.`})});
+add("sae","Classification","hard",()=>{let tp=rand(25,70),fn=rand(5,25),fp=rand(5,25),tn=rand(30,90),spec=(tn/(tn+fp)).toFixed(2);return q("Classification","hard","What is specificity?",spec,[(tp/(tp+fn)).toFixed(2),(tp/(tp+fp)).toFixed(2),((tp+tn)/(tp+tn+fp+fn)).toFixed(2)],`Specificity = TN/(TN+FP) = ${tn}/(${tn}+${fp}) = ${spec}.`,{visual:svgConfusion(tp,fn,fp,tn),visualAlt:`TP ${tp}, FN ${fn}, FP ${fp}, TN ${tn}.`})});
+add("sae","Classification","medium",()=>q("Classification","medium","What is Gini Index used for in a decision tree?","To evaluate the quality/purity of a candidate split",["To standardize features","To calculate regression R²","To create clusters"],"Gini is a split-quality measure used when building classification trees."));
+add("sae","Classification","hard",()=>q("Classification","hard","A decision tree performs extremely well on training data but poorly on test data. Which action can help?","Prune the tree or restrict its complexity",["Increase depth without limit","Use the test set for training","Remove the target"],"Pruning/max-depth/minimum-record constraints reduce overfitting."));
+add("sae","Classification","medium",()=>q("Classification","medium","In the KNIME learner–predictor pattern, what does the Predictor node receive besides the test data?","The trained model from the Learner",["Only a confusion matrix","Only the target column","A new random dataset"],"The Learner builds a model from training data; the Predictor applies that model to the test set."));
+add("sae","KNIME","medium",()=>q("KNIME","medium","Which KNIME node compares predictions against known target values for classification?","Scorer",["Normalizer","Partitioning","CSV Reader"],"The Scorer compares predictions to the truth and provides a confusion matrix and accuracy statistics."));
+add("sae","KNIME","medium",()=>q("KNIME","medium","Why use stratified sampling in Partitioning for classification?","To preserve class proportions across the split",["To sort rows alphabetically","To remove all missing values","To force 50:50 classes"],"Stratification helps training/test partitions reflect the target-class distribution."));
+add("sae","Linear Regression","easy",()=>q("Linear Regression","easy","How many predictor variables does simple linear regression use?","One",["Zero","Exactly two","At least ten"],"SLR has one predictor; MLR has two or more."));
+add("sae","Linear Regression","medium",()=>q("Linear Regression","medium","What does R² measure?","The proportion of variation in the response explained by the regression model",["The slope only","The prediction error in original units","The number of predictors"],"R² is the coefficient of determination."));
+add("sae","Linear Regression","hard",()=>{let b0=rand(5,20),b1=pick([1.2,1.5,2.0,2.5]),x=rand(5,15),y=(b0+b1*x).toFixed(1);return q("Linear Regression","hard",`Given ŷ = ${b0} + ${b1}x, what is the predicted y when x=${x}?`,y,[(b0+x).toFixed(1),(b1*x).toFixed(1),(b0*b1+x).toFixed(1)],`Substitute x=${x}: ŷ=${b0}+${b1}(${x})=${y}.`)});
+add("sae","Linear Regression","hard",()=>q("Linear Regression","hard","Why can extrapolation be unreliable?","The observed linear relationship may not hold outside the x-range used to fit the model",["R² automatically becomes 1","The intercept disappears","Regression cannot produce numeric predictions"],"Predictions outside the observed predictor range assume the relationship continues beyond the evidence."));
+add("sae","Linear Regression","medium",()=>q("Linear Regression","medium","In multiple linear regression, how should one slope coefficient be interpreted?","Expected change in response for a one-unit increase in that predictor, holding the other predictors constant",["Change in every predictor at once","The response when all predictors are zero","The correlation only"],"Each MLR slope isolates its predictor while the other predictors are held constant."));
+add("sae","Linear Regression","hard",()=>q("Linear Regression","hard","Why may adjusted R² be preferred to plain R² when comparing models with different numbers of predictors?","It accounts for the number of predictors and penalizes unnecessary variables",["It can never decrease","It equals the intercept","It is only for classification"],"Plain R² does not decrease when predictors are added; adjusted R² accounts for model size."));
+
+let state={subject:"network",set:[],i:0,score:0,answered:0,streak:0,selected:null,locked:false};
+
+function visibleGens(){
+ const S=subjects[state.subject], topic=document.getElementById("topicSelect").value, d=document.getElementById("difficultySelect").value;
+ let g=S.gens.filter(x=>topic==="All Topics"||x.topic===topic);
+ if(d!=="mixed")g=g.filter(x=>x.diff===d);
+ else g=g.filter(x=>x.diff==="medium"||x.diff==="hard");
+ if(!g.length){g=S.gens.filter(x=>topic==="All Topics"||x.topic===topic);if(!g.length)g=S.gens}
+ return g;
+}
+function generate(){
+ if("speechSynthesis"in window)speechSynthesis.cancel();
+ const pool=visibleGens(),arr=[],seen=new Set();let tries=0;
+ while(arr.length<N&&tries<5000){tries++;let item=pick(pool).fn(),sig=item.topic+"|"+item.text+"|"+(item.correct||"");if(!seen.has(sig)){seen.add(sig);arr.push(item)}}
+ while(arr.length<N)arr.push(pick(pool).fn());
+ shuffle(arr);state.set=arr;state.i=0;state.score=0;state.answered=0;state.streak=0;state.selected=null;state.locked=false;
+ document.getElementById("endView").classList.remove("show");document.getElementById("questionView").style.display="";render();
+}
+function restart(){state.i=0;state.score=0;state.answered=0;state.streak=0;state.selected=null;state.locked=false;document.getElementById("endView").classList.remove("show");document.getElementById("questionView").style.display="";render()}
+function render(){
+ let x=state.set[state.i];document.getElementById("qNumber").textContent=`Q${state.i+1}`;document.getElementById("qTopic").textContent=x.topic;
+ let d=document.getElementById("qDifficulty");d.textContent=x.diff[0].toUpperCase()+x.diff.slice(1);d.className="tag "+(x.diff==="hard"?"hard":x.diff==="easy"?"easy":"");
+ document.getElementById("qText").textContent=x.text;
+ document.getElementById("visual").innerHTML=x.visual||"";
+ document.getElementById("codeWrap").innerHTML=x.code?`<pre class="code">${x.code.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</pre>`:"";
+ let opts=document.getElementById("options");opts.innerHTML="";
+ x.opts.forEach((v,j)=>{let b=document.createElement("button");b.className="option";b.innerHTML=`<span class="letter">${ABC[j]}</span><span>${v}</span>`;b.onclick=()=>choose(j);opts.appendChild(b)});
+ state.selected=null;state.locked=false;document.getElementById("submit").disabled=true;document.getElementById("submit").style.display="";document.getElementById("next").style.display="none";
+ let f=document.getElementById("feedback");f.className="feedback";f.innerHTML="";update();
+}
+function choose(j){if(state.locked)return;state.selected=j;[...document.querySelectorAll(".option")].forEach((b,k)=>b.classList.toggle("selected",k===j));document.getElementById("submit").disabled=false}
+function submit(){
+ if(state.selected===null||state.locked)return;state.locked=true;state.answered++;let x=state.set[state.i],ok=state.selected===x.ans;if(ok){state.score++;state.streak++}else state.streak=0;
+ [...document.querySelectorAll(".option")].forEach((b,k)=>{b.disabled=true;if(k===x.ans)b.classList.add("correct");if(k===state.selected&&k!==x.ans)b.classList.add("wrong")});
+ let f=document.getElementById("feedback");f.className="feedback show "+(ok?"good":"bad");f.innerHTML=`<div class="feedbackTitle">${ok?"✓ Correct":"✗ Incorrect"}</div><div><b>Correct answer:</b> ${ABC[x.ans]}. ${x.correct}</div><div style="margin-top:7px">${x.why}</div>`;
+ document.getElementById("submit").style.display="none";let n=document.getElementById("next");n.style.display="";n.textContent=state.i===N-1?"Finish set →":"Next question →";update();
+}
+function next(){if("speechSynthesis"in window)speechSynthesis.cancel();if(state.i===N-1){end();return}state.i++;render()}
+function update(done=false){document.getElementById("statQ").textContent=`${done?N:state.i+1} / ${N}`;document.getElementById("statScore").textContent=state.score;document.getElementById("statStreak").textContent=state.streak;document.getElementById("statAcc").textContent=state.answered?Math.round(state.score/state.answered*100)+"%":"—";document.getElementById("progressBar").style.width=(done?100:(state.i/N*100))+"%"}
+function end(){document.getElementById("questionView").style.display="none";document.getElementById("endView").classList.add("show");let pct=Math.round(state.score/N*100);document.getElementById("finalScore").textContent=`${state.score}/${N}`;document.getElementById("finalTitle").textContent=pct>=85?"Excellent set.":pct>=70?"Strong progress.":pct>=50?"Keep drilling.":"Use the explanations and run another set.";document.getElementById("finalText").textContent=`Accuracy: ${pct}%. Regenerate to get another 50-question set.`;update(true)}
+function speak(all=false){if(!("speechSynthesis"in window)){alert("Text-to-speech is not supported in this browser.");return}speechSynthesis.cancel();let x=state.set[state.i],extra=x.visualAlt?`Diagram description: ${x.visualAlt}. `:"",t=`Question ${state.i+1}. ${extra}${x.text}.`;if(x.code)t+=` Code: ${x.code}.`;if(all)t+=x.opts.map((o,i)=>`${ABC[i]}. ${o}`).join(". ");let u=new SpeechSynthesisUtterance(t);u.rate=.92;let vs=speechSynthesis.getVoices(),v=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith("en"));if(v)u.voice=v;speechSynthesis.speak(u)}
+function loadSubject(key){
+ state.subject=key;let S=subjects[key];document.getElementById("homePage").classList.add("hide");document.getElementById("quizPage").classList.add("show");
+ document.getElementById("quizTitle").innerHTML=`<span class="subjectAccent ${S.accent}">${S.name}</span> Quiz`;document.getElementById("quizLead").textContent=S.lead;document.getElementById("quizEyebrow").textContent="50-question practice set";
+ let sel=document.getElementById("topicSelect");sel.innerHTML=S.topics.map(t=>`<option>${t}</option>`).join("");document.getElementById("difficultySelect").value="mixed";
+ document.querySelectorAll(".navBtn").forEach(b=>b.classList.toggle("active",b.dataset.subject===key));generate();
+}
+function home(){if("speechSynthesis"in window)speechSynthesis.cancel();document.getElementById("homePage").classList.remove("hide");document.getElementById("quizPage").classList.remove("show");document.querySelectorAll(".navBtn").forEach(b=>b.classList.toggle("active",b.dataset.nav==="home"))}
+document.querySelectorAll("[data-launch]").forEach(b=>b.onclick=()=>loadSubject(b.dataset.launch));
+document.querySelectorAll(".navBtn[data-subject]").forEach(b=>b.onclick=()=>loadSubject(b.dataset.subject));
+document.querySelector('.navBtn[data-nav="home"]').onclick=home;
+document.getElementById("backBtn").onclick=home;document.getElementById("newSet").onclick=generate;document.getElementById("restartSet").onclick=restart;document.getElementById("regenEnd").onclick=generate;
+document.getElementById("topicSelect").onchange=generate;document.getElementById("difficultySelect").onchange=generate;document.getElementById("submit").onclick=submit;document.getElementById("next").onclick=next;document.getElementById("readQ").onclick=()=>speak(false);document.getElementById("readAll").onclick=()=>speak(true);
+</script>
+</body>
+</html>
